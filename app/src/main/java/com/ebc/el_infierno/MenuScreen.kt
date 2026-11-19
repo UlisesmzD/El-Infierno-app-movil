@@ -14,22 +14,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,8 +37,10 @@ import com.ebc.el_infierno.ui.theme.ElInfiernoTheme
 @Composable
 fun MenuScreen(
     productos: List<Producto>,
+    cantidades: Map<Int, Int>,
     cantidadEnCarrito: Int,
-    onAgregar: (Producto) -> Unit
+    onAgregar: (Producto) -> Unit,
+    onRestar: (Producto) -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)
@@ -65,6 +66,7 @@ fun MenuScreen(
             contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             items(items = productos, key = { it.id }) { producto ->
+                val cantidad = cantidades[producto.id] ?: 0
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
@@ -73,7 +75,7 @@ fun MenuScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Image(
                             painter = painterResource(id = producto.imagenRes),
@@ -86,7 +88,23 @@ fun MenuScreen(
                             Spacer(Modifier.height(5.dp))
                             Text(formatoPrecio(producto.precio), color = MaterialTheme.colorScheme.primary)
                         }
-                        Button(onClick = { onAgregar(producto) }) { Text("Agregar") }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = { onRestar(producto) },
+                                enabled = cantidad > 0
+                            ) {
+                                Text("−", fontSize = 22.sp)
+                            }
+                            Text(
+                                text = cantidad.toString(),
+                                modifier = Modifier.size(24.dp),
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.Bold
+                            )
+                            IconButton(onClick = { onAgregar(producto) }) {
+                                Text("+", fontSize = 22.sp)
+                            }
+                        }
                     }
                 }
             }
@@ -97,12 +115,20 @@ fun MenuScreen(
 @Preview(name = "Menú de El Infierno", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun MenuScreenPreview() {
-    var agregados by remember { mutableIntStateOf(0) }
+    val cantidades = remember { mutableStateMapOf<Int, Int>() }
     ElInfiernoTheme {
         MenuScreen(
             productos = CatalogoProductos.todos,
-            cantidadEnCarrito = agregados,
-            onAgregar = { agregados++ }
+            cantidades = cantidades,
+            cantidadEnCarrito = cantidades.values.sum(),
+            onAgregar = { producto ->
+                cantidades[producto.id] = (cantidades[producto.id] ?: 0) + 1
+            },
+            onRestar = { producto ->
+                val cantidad = cantidades[producto.id] ?: 0
+                if (cantidad <= 1) cantidades.remove(producto.id)
+                else cantidades[producto.id] = cantidad - 1
+            }
         )
     }
 }
