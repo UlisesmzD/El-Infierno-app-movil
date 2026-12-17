@@ -146,6 +146,7 @@ fun ElInfiernoApp(pedidoViewModel: PedidoViewModel = viewModel()) {
             composable(Rutas.CONFIRMACION) {
                 val pedido = estado.pedidoActual
                 if (pedido != null) {
+                    NotificacionAlRecibirPedido(numeroPedido = pedido.numero)
                     PedidoRecibidoScreen(
                         pedido = pedido,
                         onVerPedidos = {
