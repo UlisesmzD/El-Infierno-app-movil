@@ -130,10 +130,11 @@ fun ElInfiernoApp(pedidoViewModel: PedidoViewModel = viewModel()) {
                     articulos = estado.articulosCarrito,
                     total = estado.total,
                     direccionesGuardadas = estado.direccionesGuardadas,
+                    guardandoPedido = estado.guardandoPedido,
+                    mensajeOperacion = estado.mensajeOperacion,
                     onGuardarDireccion = pedidoViewModel::guardarDireccion,
                     onConfirmar = { nombre, telefono, direccion ->
-                        val pedido = pedidoViewModel.confirmarPedido(nombre, telefono, direccion)
-                        if (pedido != null) {
+                        pedidoViewModel.confirmarPedido(nombre, telefono, direccion) {
                             navController.navigate(Rutas.CONFIRMACION) {
                                 popUpTo(Rutas.ENTREGA) { inclusive = true }
                                 launchSingleTop = true

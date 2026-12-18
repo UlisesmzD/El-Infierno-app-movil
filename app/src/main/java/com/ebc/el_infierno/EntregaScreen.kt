@@ -36,6 +36,8 @@ fun EntregaScreen(
     articulos: List<ArticuloCarrito>,
     total: Int,
     direccionesGuardadas: List<DireccionEntrega>,
+    guardandoPedido: Boolean,
+    mensajeOperacion: String?,
     onGuardarDireccion: (DireccionEntrega) -> Unit,
     onConfirmar: (String, String, DireccionEntrega) -> Unit
 ) {
@@ -44,7 +46,6 @@ fun EntregaScreen(
     var alias by rememberSaveable { mutableStateOf("") }
     var domicilio by rememberSaveable { mutableStateOf("") }
     var zona by rememberSaveable { mutableStateOf(zonasDeEntrega.first()) }
-    var mensaje by rememberSaveable { mutableStateOf("") }
     val telefonoValido = telefono.length == 10
     val formularioValido = nombre.isNotBlank() && telefonoValido &&
         alias.isNotBlank() && domicilio.isNotBlank() && articulos.isNotEmpty()
@@ -107,11 +108,10 @@ fun EntregaScreen(
             FilterChip(selected = zona == opcion, onClick = { zona = opcion }, label = { Text(opcion) })
         }
 
-        if (mensaje.isNotBlank()) Text(mensaje, color = MaterialTheme.colorScheme.primary)
+        if (mensajeOperacion != null) Text(mensajeOperacion, color = MaterialTheme.colorScheme.primary)
         OutlinedButton(
             onClick = {
                 onGuardarDireccion(DireccionEntrega(alias.trim(), domicilio.trim(), zona))
-                mensaje = "Dirección guardada para esta sesión."
             },
             enabled = alias.isNotBlank() && domicilio.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
@@ -146,7 +146,7 @@ fun EntregaScreen(
             onClick = {
                 onConfirmar(nombre.trim(), telefono, DireccionEntrega(alias.trim(), domicilio.trim(), zona))
             },
-            enabled = formularioValido,
+            enabled = formularioValido && !guardandoPedido,
             modifier = Modifier.fillMaxWidth()
         ) { Text("Confirmar pedido") }
         if (telefono.isNotEmpty() && !telefonoValido) {

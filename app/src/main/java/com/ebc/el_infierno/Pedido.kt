@@ -1,5 +1,7 @@
 package com.ebc.el_infierno
 
+import androidx.room.Entity
+
 data class ArticuloCarrito(
     val producto: Producto,
     val cantidad: Int
@@ -8,6 +10,7 @@ data class ArticuloCarrito(
         get() = producto.precio * cantidad
 }
 
+@Entity(tableName = "direcciones", primaryKeys = ["alias", "domicilio", "zona"])
 data class DireccionEntrega(
     val alias: String,
     val domicilio: String,
